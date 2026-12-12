@@ -10,10 +10,10 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
-      { title: "دخول المشرف | إرما" },
-      { name: "description", content: "تسجيل دخول مشرف معرض إرما." },
-      { property: "og:title", content: "دخول المشرف | إرما" },
-      { property: "og:description", content: "تسجيل دخول مشرف معرض إرما." },
+      { title: "دخول المشرف | ERMA" },
+      { name: "description", content: "تسجيل دخول مشرف ERMA." },
+      { property: "og:title", content: "دخول المشرف | ERMA" },
+      { property: "og:description", content: "تسجيل دخول مشرف ERMA." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },

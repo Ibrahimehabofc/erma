@@ -16,9 +16,9 @@ export const Route = createFileRoute("/admin")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "لوحة التحكم | إرما" },
-      { name: "description", content: "إدارة الأعمال الفنية في معرض إرما." },
-      { property: "og:title", content: "لوحة التحكم | إرما" },
+      { title: "لوحة التحكم | ERMA" },
+      { name: "description", content: "إدارة الأعمال الفنية في ERMA." },
+      { property: "og:title", content: "لوحة التحكم | ERMA" },
       { property: "og:description", content: "إدارة الأعمال الفنية." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -104,7 +104,7 @@ function Dashboard({ owner }: { owner: boolean }) {
               </div>
               <div className="min-w-0">
                 <p className="truncate font-bold">{a.name}</p>
-                <p className="truncate text-xs text-primary" dir="ltr">{a.code}</p>
+                <p className="truncate text-xs text-primary" dir="ltr">ID: {a.code}</p>
               </div>
               <div className="flex shrink-0 gap-1">
                 <Button size="icon" variant="ghost" aria-label="تعديل" onClick={() => setEditing(a)}><Pencil /></Button>
@@ -122,7 +122,7 @@ function Dashboard({ owner }: { owner: boolean }) {
         </DialogContent>
       </Dialog>
       {owner && <Admins />}
-      <p className="mt-10 text-center text-sm"><Link to="/" className="text-muted-foreground hover:text-primary">عرض المعرض العام</Link></p>
+      <p className="mt-10 text-center text-sm"><Link to="/" className="text-muted-foreground hover:text-primary">عرض الصفحة الرئيسية</Link></p>
     </main>
   );
 }

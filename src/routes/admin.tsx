@@ -11,6 +11,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { MarketAdmin } from "@/components/market/MarketAdmin";
+import { ActivityLog } from "@/components/market/ActivityLog";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -86,13 +89,27 @@ function Dashboard({ owner }: { owner: boolean }) {
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-4xl font-bold text-gold">لوحة التحكم</h1>
-        <div className="flex gap-2">
-          <Button onClick={() => setEditing("new")} className="bg-gold text-primary-foreground"><Plus /> إضافة عمل</Button>
-          <Button variant="outline" onClick={() => supabase.auth.signOut()}><LogOut /> خروج</Button>
+        <div>
+          <h1 className="font-display text-4xl font-bold text-gold" dir="ltr">ADMIN PANEL</h1>
+          <p className="text-sm text-muted-foreground">لوحة التحكم · {owner ? "المالك" : "مشرف"}</p>
         </div>
+        <Button variant="outline" onClick={() => supabase.auth.signOut()}><LogOut /> خروج</Button>
       </div>
-      <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث بالاسم أو الرقم التعريفي" className="mb-6 bg-card/70" />
+      <Tabs defaultValue="market" dir="rtl">
+        <TabsList className="mb-6 flex h-auto w-full flex-wrap justify-start gap-1">
+          <TabsTrigger value="market"><span dir="ltr">ERMA MARKET</span>&nbsp;· الإعلانات</TabsTrigger>
+          <TabsTrigger value="artworks">الرسومات</TabsTrigger>
+          <TabsTrigger value="log"><span dir="ltr">ACTIVITY LOG</span>&nbsp;· سجل العمليات</TabsTrigger>
+          {owner && <TabsTrigger value="admins">المشرفون</TabsTrigger>}
+        </TabsList>
+        <TabsContent value="market"><MarketAdmin /></TabsContent>
+        <TabsContent value="log"><ActivityLog /></TabsContent>
+        {owner && <TabsContent value="admins"><Admins /></TabsContent>}
+        <TabsContent value="artworks">
+      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث بالاسم أو الرقم التعريفي" className="bg-card/70" />
+        <Button onClick={() => setEditing("new")} className="bg-gold text-primary-foreground"><Plus /> إضافة عمل</Button>
+      </div>
       {isLoading ? <p className="text-muted-foreground">جارٍ التحميل...</p> : list.length === 0 ? (
         <p className="py-10 text-center text-muted-foreground">لا توجد أعمال.</p>
       ) : (
@@ -121,7 +138,8 @@ function Dashboard({ owner }: { owner: boolean }) {
           {editing !== null && <ArtworkForm key={editing === "new" ? "new" : editing.id} artwork={editing === "new" ? null : editing} onDone={() => setEditing(null)} />}
         </DialogContent>
       </Dialog>
-      {owner && <Admins />}
+        </TabsContent>
+      </Tabs>
       <p className="mt-10 text-center text-sm"><Link to="/" className="text-muted-foreground hover:text-primary">عرض الصفحة الرئيسية</Link></p>
     </main>
   );
@@ -187,7 +205,7 @@ function Admins() {
   });
 
   return (
-    <section className="mt-14">
+    <section>
       <h2 className="mb-2 flex items-center gap-2 font-display text-3xl font-bold text-gold"><ShieldCheck /> المشرفون</h2>
       <p className="mb-5 text-sm text-muted-foreground">
         هذه كل الحسابات المسجّلة في الموقع. لإضافة مشرف جديد، اطلب منه أولاً إنشاء حساب من صفحة الدخول، ثم اضغط «اجعله مشرفاً».

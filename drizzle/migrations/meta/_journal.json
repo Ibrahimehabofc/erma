@@ -22,6 +22,20 @@
       "when": 1797088630324,
       "tag": "0002_owner_manages_admins",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797090029590,
+      "tag": "0003_erma_market",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797090343262,
+      "tag": "0004_fix_listing_log_changes",
+      "breakpoints": true
     }
   ]
 }

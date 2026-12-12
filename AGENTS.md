@@ -32,3 +32,6 @@ use the editor.
 - Artwork images live in a private storage bucket (workspace blocks public buckets); store a long-lived signed URL in artworks.image_url.
 - Admin role comes from public.user_roles; a DB trigger makes the first signed-up user admin.
 - Admin management goes through the owner-only DB functions list_accounts/set_admin (user_roles.is_owner marks the single owner); no direct client writes to user_roles, so RLS stays closed.
+- All market listings live in one public.listings table with a section column (id/land/auction/property); one table keeps the admin form, search and log uniform.
+- public.activity_log is written only by the DB trigger on listings (no client insert grants), so the log cannot be forged or skipped.
+- Listing images reuse the private artworks bucket and uploadArtworkImage; the market currency label is the CURRENCY constant in src/lib/market.ts.

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { Search } from "lucide-react";
@@ -51,6 +51,9 @@ function Index() {
             className="h-12 rounded-full bg-card/70 pr-12 text-base"
           />
         </div>
+        <Link to="/market" className="mt-6 inline-flex items-center gap-2 rounded-full border border-primary/50 px-6 py-2.5 text-sm text-primary transition hover:bg-primary/10">
+          <span dir="ltr" className="font-bold tracking-wider">ERMA MARKET</span> · سوق البيع والشراء
+        </Link>
       </section>
       <main className="mx-auto max-w-6xl px-4 pb-20">
         {list.length === 0 ? (

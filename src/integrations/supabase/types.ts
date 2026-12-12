@@ -14,6 +14,46 @@ export type Database = {
   }
   public: {
     Tables: {
+      activity_log: {
+        Row: {
+          action: string
+          actor_email: string | null
+          actor_id: string | null
+          created_at: string
+          details: string
+          id: string
+          listing_id: string | null
+          listing_name: string
+          new_price: number | null
+          old_price: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_email?: string | null
+          actor_id?: string | null
+          created_at?: string
+          details?: string
+          id?: string
+          listing_id?: string | null
+          listing_name: string
+          new_price?: number | null
+          old_price?: number | null
+        }
+        Update: {
+          action?: string
+          actor_email?: string | null
+          actor_id?: string | null
+          created_at?: string
+          details?: string
+          id?: string
+          listing_id?: string | null
+          listing_name?: string
+          new_price?: number | null
+          old_price?: number | null
+        }
+        Relationships: []
+      }
       artworks: {
         Row: {
           code: string
@@ -39,6 +79,64 @@ export type Database = {
           id?: string
           image_url?: string | null
           name?: string
+        }
+        Relationships: []
+      }
+      listings: {
+        Row: {
+          area: string | null
+          created_at: string
+          created_by: string | null
+          description: string
+          ends_at: string | null
+          highest_bid: number | null
+          id: string
+          id_number: string | null
+          image_url: string | null
+          item_kind: string | null
+          location: string | null
+          name: string
+          price: number
+          section: string
+          status: string
+          tier: string
+        }
+        ComputedFields: never
+        Insert: {
+          area?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          ends_at?: string | null
+          highest_bid?: number | null
+          id?: string
+          id_number?: string | null
+          image_url?: string | null
+          item_kind?: string | null
+          location?: string | null
+          name: string
+          price?: number
+          section: string
+          status?: string
+          tier?: string
+        }
+        Update: {
+          area?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          ends_at?: string | null
+          highest_bid?: number | null
+          id?: string
+          id_number?: string | null
+          image_url?: string | null
+          item_kind?: string | null
+          location?: string | null
+          name?: string
+          price?: number
+          section?: string
+          status?: string
+          tier?: string
         }
         Relationships: []
       }

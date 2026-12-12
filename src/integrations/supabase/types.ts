@@ -82,6 +82,31 @@ export type Database = {
         }
         Relationships: []
       }
+      constitution_articles: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          number: number
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          number?: number
+          title?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          number?: number
+          title?: string
+        }
+        Relationships: []
+      }
       listings: {
         Row: {
           area: string | null

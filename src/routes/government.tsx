@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { SiteHeader } from "@/components/SiteHeader";
+import { constitutionQuery } from "@/lib/constitution";
 
 const BRANCHES = [
   { en: "LEGISLATIVE", ar: "السلطة التشريعية", body: "البرلمان" },
@@ -9,6 +11,9 @@ const BRANCHES = [
 ];
 
 export const Route = createFileRoute("/government")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(constitutionQuery),
+  errorComponent: () => <p className="p-10 text-center">تعذّر تحميل الدستور.</p>,
+  notFoundComponent: () => <p className="p-10 text-center">غير موجود.</p>,
   head: () => ({
     meta: [
       { title: "النظام الرسمي للدولة | ERMA" },
@@ -23,6 +28,7 @@ export const Route = createFileRoute("/government")({
 });
 
 function Government() {
+  const { data: articles } = useSuspenseQuery(constitutionQuery);
   return (
     <div className="min-h-screen bg-hero">
       <SiteHeader />
@@ -45,6 +51,19 @@ function Government() {
           العقوبة النهائية تتحدد بعد مراجعة الأدلة وسماع دفاع المتهم.
         </p>
         <p className="mt-10 text-center text-sm tracking-[0.4em] text-primary" dir="ltr">CONSTITUTION • 2026</p>
+        {articles.length > 0 && (
+          <section className="mx-auto mt-8 max-w-3xl">
+            <h2 className="mb-6 text-center font-display text-4xl font-bold text-gold">الدستور</h2>
+            <div className="space-y-4">
+              {articles.map((a) => (
+                <article key={a.id} className="rounded-2xl border border-border bg-card p-6">
+                  <h3 className="text-lg font-bold text-primary">المادة {a.number}{a.title ? ` · ${a.title}` : ""}</h3>
+                  <p className="mt-2 whitespace-pre-wrap leading-relaxed">{a.body}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
       </main>
       <footer className="border-t border-border py-6 text-center text-sm text-muted-foreground">© ERMA — جميع الحقوق محفوظة</footer>
     </div>

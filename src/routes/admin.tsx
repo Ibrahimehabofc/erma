@@ -14,6 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MarketAdmin } from "@/components/market/MarketAdmin";
 import { ActivityLog } from "@/components/market/ActivityLog";
+import { ConstitutionAdmin } from "@/components/ConstitutionAdmin";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -100,10 +101,12 @@ function Dashboard({ owner }: { owner: boolean }) {
           <TabsTrigger value="market"><span dir="ltr">ERMA MARKET</span>&nbsp;· الإعلانات</TabsTrigger>
           <TabsTrigger value="artworks">الرسومات</TabsTrigger>
           <TabsTrigger value="log"><span dir="ltr">ACTIVITY LOG</span>&nbsp;· سجل العمليات</TabsTrigger>
+          {owner && <TabsTrigger value="constitution">الدستور</TabsTrigger>}
           {owner && <TabsTrigger value="admins">المشرفون</TabsTrigger>}
         </TabsList>
         <TabsContent value="market"><MarketAdmin /></TabsContent>
         <TabsContent value="log"><ActivityLog /></TabsContent>
+        {owner && <TabsContent value="constitution"><ConstitutionAdmin /></TabsContent>}
         {owner && <TabsContent value="admins"><Admins /></TabsContent>}
         <TabsContent value="artworks">
       <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">

@@ -36,6 +36,13 @@
       "when": 1797090343262,
       "tag": "0004_fix_listing_log_changes",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797119701177,
+      "tag": "0005_constitution_articles",
+      "breakpoints": true
     }
   ]
 }

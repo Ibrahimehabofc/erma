@@ -82,11 +82,18 @@ function Index() {
                   )}
                 </div>
                 <div className="p-5">
-                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
                     <h2 className="truncate font-display text-2xl font-bold">{a.name}</h2>
-                    <span className="shrink-0 rounded-full border border-primary/40 px-3 py-0.5 text-xs text-primary" dir="ltr">
-                      ID: {a.code}
-                    </span>
+                    <div className="flex max-w-40 shrink-0 flex-col items-end gap-1.5">
+                      <span className="max-w-full truncate rounded-full border border-primary/40 px-3 py-0.5 text-xs text-primary" dir="ltr">
+                        ID: {a.code}
+                      </span>
+                      {a.profession && (
+                        <span className="max-w-full truncate rounded-full border border-primary/40 px-3 py-0.5 text-xs text-primary">
+                          المهنة: {a.profession}
+                        </span>
+                      )}
+                    </div>
                   </div>
                   <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{a.description}</p>
                 </div>

@@ -62,6 +62,7 @@ export type Database = {
           id: string
           image_url: string | null
           name: string
+          profession: string
         }
         ComputedFields: never
         Insert: {
@@ -71,6 +72,7 @@ export type Database = {
           id?: string
           image_url?: string | null
           name: string
+          profession?: string
         }
         Update: {
           code?: string
@@ -79,6 +81,7 @@ export type Database = {
           id?: string
           image_url?: string | null
           name?: string
+          profession?: string
         }
         Relationships: []
       }

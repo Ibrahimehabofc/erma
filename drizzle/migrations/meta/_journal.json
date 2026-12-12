@@ -43,6 +43,13 @@
       "when": 1797119701177,
       "tag": "0005_constitution_articles",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797119790173,
+      "tag": "0006_artworks_profession",
+      "breakpoints": true
     }
   ]
 }

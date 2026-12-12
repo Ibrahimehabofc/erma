@@ -125,6 +125,7 @@ function Dashboard({ owner }: { owner: boolean }) {
               <div className="min-w-0">
                 <p className="truncate font-bold">{a.name}</p>
                 <p className="truncate text-xs text-primary" dir="ltr">ID: {a.code}</p>
+                {a.profession && <p className="truncate text-xs text-muted-foreground">المهنة: {a.profession}</p>}
               </div>
               <div className="flex shrink-0 gap-1">
                 <Button size="icon" variant="ghost" aria-label="تعديل" onClick={() => setEditing(a)}><Pencil /></Button>
@@ -152,6 +153,7 @@ function ArtworkForm({ artwork, onDone }: { artwork: Artwork | null; onDone: () 
   const qc = useQueryClient();
   const [name, setName] = useState(artwork?.name ?? "");
   const [code, setCode] = useState(artwork?.code ?? "");
+  const [profession, setProfession] = useState(artwork?.profession ?? "");
   const [description, setDescription] = useState(artwork?.description ?? "");
   const [file, setFile] = useState<File | null>(null);
   const preview = file ? URL.createObjectURL(file) : artwork?.image_url;
@@ -160,7 +162,7 @@ function ArtworkForm({ artwork, onDone }: { artwork: Artwork | null; onDone: () 
     mutationFn: async () => {
       let image_url = artwork?.image_url ?? null;
       if (file) image_url = await uploadArtworkImage(file);
-      const row = { name: name.trim(), code: code.trim(), description: description.trim(), image_url };
+      const row = { name: name.trim(), code: code.trim(), profession: profession.trim(), description: description.trim(), image_url };
       const { error } = artwork
         ? await supabase.from("artworks").update(row).eq("id", artwork.id)
         : await supabase.from("artworks").insert(row);
@@ -174,6 +176,7 @@ function ArtworkForm({ artwork, onDone }: { artwork: Artwork | null; onDone: () 
     <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
       <div className="space-y-2"><Label htmlFor="name">اسم العمل</Label><Input id="name" required value={name} onChange={(e) => setName(e.target.value)} /></div>
       <div className="space-y-2"><Label htmlFor="code">الرقم التعريفي</Label><Input id="code" required dir="ltr" value={code} onChange={(e) => setCode(e.target.value)} placeholder="ERMA-001" /></div>
+      <div className="space-y-2"><Label htmlFor="profession">المهنة</Label><Input id="profession" value={profession} onChange={(e) => setProfession(e.target.value)} placeholder="مثال: طبيب" /></div>
       <div className="space-y-2"><Label htmlFor="desc">الوصف</Label><Textarea id="desc" rows={4} value={description} onChange={(e) => setDescription(e.target.value)} /></div>
       <div className="space-y-2">
         <Label htmlFor="img">صورة العمل</Label>

@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 export type Artwork = {
   id: string;
   code: string;
+  profession: string;
   name: string;
   description: string;
   image_url: string | null;
@@ -15,7 +16,7 @@ export const artworksQuery = queryOptions({
   queryFn: async (): Promise<Artwork[]> => {
     const { data, error } = await supabase
       .from("artworks")
-      .select("id, code, name, description, image_url, created_at")
+      .select("id, code, profession, name, description, image_url, created_at")
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
     return data;

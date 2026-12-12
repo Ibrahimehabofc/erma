@@ -2,7 +2,9 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Pencil, Plus, Trash2, LogOut, ShieldCheck } from "lucide-react";
+import { Pencil, Plus, Trash2, LogOut, ShieldCheck, Sparkles } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { suggestProfession } from "@/lib/profession.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { artworksQuery, filterArtworks, uploadArtworkImage, type Artwork } from "@/lib/artworks";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -157,6 +159,15 @@ function ArtworkForm({ artwork, onDone }: { artwork: Artwork | null; onDone: () 
   const [description, setDescription] = useState(artwork?.description ?? "");
   const [file, setFile] = useState<File | null>(null);
   const preview = file ? URL.createObjectURL(file) : artwork?.image_url;
+  const suggestFn = useServerFn(suggestProfession);
+  const suggest = useMutation({
+    mutationFn: () => suggestFn({ data: { name: name.trim(), description: description.trim(), ...(artwork ? { artworkId: artwork.id } : {}) } }),
+    onSuccess: (r) => {
+      if (r.error === null) { setProfession(r.suggestion); toast.success("تم وضع الاقتراح كمسودة — عدّله كما تريد ثم احفظ"); }
+      else toast.error(r.error === "credits" ? "رصيد الذكاء الاصطناعي غير كافٍ" : r.error === "busy" ? "الخدمة مشغولة، حاول بعد قليل" : "تعذّر اقتراح المهنة");
+    },
+    onError: () => toast.error("تعذّر اقتراح المهنة"),
+  });
 
   const save = useMutation({
     mutationFn: async () => {
@@ -176,7 +187,16 @@ function ArtworkForm({ artwork, onDone }: { artwork: Artwork | null; onDone: () 
     <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
       <div className="space-y-2"><Label htmlFor="name">اسم العمل</Label><Input id="name" required value={name} onChange={(e) => setName(e.target.value)} /></div>
       <div className="space-y-2"><Label htmlFor="code">الرقم التعريفي</Label><Input id="code" required dir="ltr" value={code} onChange={(e) => setCode(e.target.value)} placeholder="ERMA-001" /></div>
-      <div className="space-y-2"><Label htmlFor="profession">المهنة</Label><Input id="profession" value={profession} onChange={(e) => setProfession(e.target.value)} placeholder="مثال: طبيب" /></div>
+      <div className="space-y-2">
+        <Label htmlFor="profession">المهنة</Label>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+          <Input id="profession" value={profession} onChange={(e) => setProfession(e.target.value)} placeholder="مثال: طبيب" />
+          <Button type="button" variant="outline" className="shrink-0" disabled={suggest.isPending || !name.trim()} onClick={() => suggest.mutate()}>
+            <Sparkles /> {suggest.isPending ? "جارٍ الاقتراح..." : "اقترح بالذكاء الاصطناعي"}
+          </Button>
+        </div>
+        <p className="text-xs text-muted-foreground">الاقتراح مسودة فقط؛ لا يُحفظ إلا بعد الضغط على «حفظ».</p>
+      </div>
       <div className="space-y-2"><Label htmlFor="desc">الوصف</Label><Textarea id="desc" rows={4} value={description} onChange={(e) => setDescription(e.target.value)} /></div>
       <div className="space-y-2">
         <Label htmlFor="img">صورة العمل</Label>

@@ -88,11 +88,9 @@ function Index() {
                       <span className="max-w-full truncate rounded-full border border-primary/40 px-3 py-0.5 text-xs text-primary" dir="ltr">
                         ID: {a.code}
                       </span>
-                      {a.profession && (
-                        <span className="max-w-full truncate rounded-full border border-primary/40 px-3 py-0.5 text-xs text-primary">
-                          المهنة: {a.profession}
-                        </span>
-                      )}
+                      <span className="max-w-full truncate rounded-full border border-primary/40 px-3 py-0.5 text-xs text-primary">
+                        المهنة: {a.profession}
+                      </span>
                     </div>
                   </div>
                   <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{a.description}</p>

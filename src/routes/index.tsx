@@ -5,6 +5,7 @@ import { Search } from "lucide-react";
 import { artworksQuery, filterArtworks } from "@/lib/artworks";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Input } from "@/components/ui/input";
+import logo from "@/assets/erma-logo.png.asset.json";
 
 export const Route = createFileRoute("/")({
   validateSearch: z.object({ q: z.string().optional() }),
@@ -34,6 +35,7 @@ function Index() {
     <div className="min-h-screen bg-hero">
       <SiteHeader />
       <section className="mx-auto max-w-6xl px-4 pb-10 pt-14 text-center">
+        <img src={logo.url} alt="شعار إرما" width={176} height={176} className="mx-auto mb-6 size-36 rounded-3xl shadow-gold sm:size-44" />
         <p className="mb-3 text-sm tracking-[0.3em] text-primary">معرض فني عام</p>
         <h1 className="font-display text-5xl font-bold leading-tight sm:text-7xl">
           <span className="text-gold">إرما</span>

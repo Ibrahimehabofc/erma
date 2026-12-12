@@ -1,10 +1,12 @@
 import { Link } from "@tanstack/react-router";
+import logo from "@/assets/erma-logo.png.asset.json";
 
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-        <Link to="/" className="font-display text-3xl font-bold text-gold tracking-wide">
+        <Link to="/" className="flex items-center gap-3 font-display text-3xl font-bold text-gold tracking-wide">
+          <img src={logo.url} alt="شعار إرما" width={44} height={44} className="size-11 shrink-0 rounded-xl" />
           إرما
         </Link>
         <nav className="flex items-center gap-4 text-sm">

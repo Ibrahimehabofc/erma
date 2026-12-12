@@ -35,14 +35,14 @@ function Login() {
     if (mode === "in") {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setBusy(false);
-      if (error) return void toast.error("بيانات الدخول غير صحيحة");
+      if (error) return void toast.error(error.message.includes("Email not confirmed") ? "لم يتم تأكيد البريد بعد. افتح رسالة التأكيد في بريدك أولاً." : "البريد أو كلمة المرور غير صحيحة، أو لا يوجد حساب بهذا البريد. إن لم تنشئ حساباً بعد فاضغط «أنشئ حساباً».");
       navigate({ to: "/admin" });
     } else {
       const { error } = await supabase.auth.signUp({
         email, password, options: { emailRedirectTo: window.location.origin + "/admin" },
       });
       setBusy(false);
-      if (error) return void toast.error("تعذّر إنشاء الحساب: " + error.message);
+      if (error) return void toast.error(/weak|easy to guess/i.test(error.message) ? "كلمة المرور ضعيفة ومعروفة. اختر كلمة مرور أقوى تحتوي على حروف وأرقام ورموز." : /already registered/i.test(error.message) ? "هذا البريد مسجّل مسبقاً، سجّل الدخول بدلاً من ذلك." : "تعذّر إنشاء الحساب، حاول مرة أخرى.");
       toast.success("تم إنشاء الحساب. تحقّق من بريدك الإلكتروني لتأكيده ثم سجّل الدخول.");
       setMode("in");
     }

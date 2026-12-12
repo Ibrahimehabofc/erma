@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Artwork images live in a private storage bucket (workspace blocks public buckets); store a long-lived signed URL in artworks.image_url.
+- Admin role comes from public.user_roles; a DB trigger makes the first signed-up user admin.

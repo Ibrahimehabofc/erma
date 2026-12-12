@@ -1,0 +1,1 @@
+CREATE POLICY "artwork images admin select" ON storage.objects FOR SELECT TO authenticated USING (bucket_id='artworks' AND (select public.has_role((select auth.uid()),'admin')));

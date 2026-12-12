@@ -1,0 +1,77 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { SiteHeader } from "@/components/SiteHeader";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+export const Route = createFileRoute("/login")({
+  head: () => ({
+    meta: [
+      { title: "دخول المشرف | إرما" },
+      { name: "description", content: "تسجيل دخول مشرف معرض إرما." },
+      { property: "og:title", content: "دخول المشرف | إرما" },
+      { property: "og:description", content: "تسجيل دخول مشرف معرض إرما." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: Login,
+});
+
+function Login() {
+  const navigate = useNavigate();
+  const [mode, setMode] = useState<"in" | "up">("in");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    if (mode === "in") {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      setBusy(false);
+      if (error) return void toast.error("بيانات الدخول غير صحيحة");
+      navigate({ to: "/admin" });
+    } else {
+      const { error } = await supabase.auth.signUp({
+        email, password, options: { emailRedirectTo: window.location.origin + "/admin" },
+      });
+      setBusy(false);
+      if (error) return void toast.error("تعذّر إنشاء الحساب: " + error.message);
+      toast.success("تم إنشاء الحساب. تحقّق من بريدك الإلكتروني لتأكيده ثم سجّل الدخول.");
+      setMode("in");
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-hero">
+      <SiteHeader />
+      <div className="mx-auto max-w-md px-4 py-16">
+        <form onSubmit={submit} className="space-y-5 rounded-2xl border border-border bg-card p-8 shadow-gold">
+          <h1 className="text-center font-display text-3xl font-bold text-gold">
+            {mode === "in" ? "دخول المشرف" : "إنشاء حساب"}
+          </h1>
+          <div className="space-y-2">
+            <Label htmlFor="email">البريد الإلكتروني</Label>
+            <Input id="email" type="email" dir="ltr" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="password">كلمة المرور</Label>
+            <Input id="password" type="password" dir="ltr" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
+          </div>
+          <Button type="submit" disabled={busy} className="w-full bg-gold text-primary-foreground">
+            {busy ? "جارٍ..." : mode === "in" ? "تسجيل الدخول" : "إنشاء الحساب"}
+          </Button>
+          <button type="button" onClick={() => setMode(mode === "in" ? "up" : "in")} className="w-full text-sm text-muted-foreground hover:text-primary">
+            {mode === "in" ? "ليس لديك حساب؟ أنشئ حساباً" : "لديك حساب؟ سجّل الدخول"}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}

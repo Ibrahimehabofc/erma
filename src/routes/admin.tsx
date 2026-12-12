@@ -1,0 +1,162 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Pencil, Plus, Trash2, LogOut } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { artworksQuery, filterArtworks, uploadArtworkImage, type Artwork } from "@/lib/artworks";
+import { SiteHeader } from "@/components/SiteHeader";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+
+export const Route = createFileRoute("/admin")({
+  ssr: false,
+  head: () => ({
+    meta: [
+      { title: "لوحة التحكم | إرما" },
+      { name: "description", content: "إدارة الأعمال الفنية في معرض إرما." },
+      { property: "og:title", content: "لوحة التحكم | إرما" },
+      { property: "og:description", content: "إدارة الأعمال الفنية." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: Admin,
+});
+
+type State = "loading" | "out" | "notadmin" | "admin";
+
+function Admin() {
+  const navigate = useNavigate();
+  const [state, setState] = useState<State>("loading");
+
+  useEffect(() => {
+    async function check(userId: string | undefined) {
+      if (!userId) return setState("out");
+      const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin");
+      setState(data && data.length > 0 ? "admin" : "notadmin");
+    }
+    supabase.auth.getSession().then(({ data }) => check(data.session?.user.id));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => { void check(s?.user.id); });
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => { if (state === "out") navigate({ to: "/login" }); }, [state, navigate]);
+
+  return (
+    <div className="min-h-screen bg-hero">
+      <SiteHeader />
+      {state === "loading" || state === "out" ? (
+        <p className="p-16 text-center text-muted-foreground">جارٍ التحميل...</p>
+      ) : state === "notadmin" ? (
+        <div className="p-16 text-center">
+          <p className="mb-4">هذا الحساب لا يملك صلاحيات المشرف.</p>
+          <Button variant="outline" onClick={() => supabase.auth.signOut()}>تسجيل الخروج</Button>
+        </div>
+      ) : (
+        <Dashboard />
+      )}
+    </div>
+  );
+}
+
+function Dashboard() {
+  const qc = useQueryClient();
+  const { data = [], isLoading } = useQuery(artworksQuery);
+  const [q, setQ] = useState("");
+  const [editing, setEditing] = useState<Artwork | "new" | null>(null);
+
+  const del = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("artworks").delete().eq("id", id);
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () => { toast.success("تم حذف العمل"); void qc.invalidateQueries({ queryKey: ["artworks"] }); },
+    onError: () => toast.error("تعذّر الحذف"),
+  });
+
+  const list = filterArtworks(data, q);
+
+  return (
+    <main className="mx-auto max-w-6xl px-4 py-10">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-4xl font-bold text-gold">لوحة التحكم</h1>
+        <div className="flex gap-2">
+          <Button onClick={() => setEditing("new")} className="bg-gold text-primary-foreground"><Plus /> إضافة عمل</Button>
+          <Button variant="outline" onClick={() => supabase.auth.signOut()}><LogOut /> خروج</Button>
+        </div>
+      </div>
+      <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث بالاسم أو الرقم التعريفي" className="mb-6 bg-card/70" />
+      {isLoading ? <p className="text-muted-foreground">جارٍ التحميل...</p> : list.length === 0 ? (
+        <p className="py-10 text-center text-muted-foreground">لا توجد أعمال.</p>
+      ) : (
+        <div className="space-y-3">
+          {list.map((a) => (
+            <div key={a.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-xl border border-border bg-card p-3">
+              <div className="size-16 shrink-0 overflow-hidden rounded-lg bg-muted">
+                {a.image_url && <img src={a.image_url} alt={a.name} className="h-full w-full object-cover" />}
+              </div>
+              <div className="min-w-0">
+                <p className="truncate font-bold">{a.name}</p>
+                <p className="truncate text-xs text-primary" dir="ltr">{a.code}</p>
+              </div>
+              <div className="flex shrink-0 gap-1">
+                <Button size="icon" variant="ghost" aria-label="تعديل" onClick={() => setEditing(a)}><Pencil /></Button>
+                <Button size="icon" variant="ghost" aria-label="حذف" className="text-destructive"
+                  onClick={() => { if (confirm(`حذف "${a.name}"؟`)) del.mutate(a.id); }}><Trash2 /></Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      <Dialog open={editing !== null} onOpenChange={(o) => { if (!o) setEditing(null); }}>
+        <DialogContent dir="rtl" className="max-h-[90vh] overflow-y-auto">
+          <DialogHeader><DialogTitle className="font-display text-2xl">{editing === "new" ? "إضافة عمل فني" : "تعديل العمل الفني"}</DialogTitle></DialogHeader>
+          {editing !== null && <ArtworkForm key={editing === "new" ? "new" : editing.id} artwork={editing === "new" ? null : editing} onDone={() => setEditing(null)} />}
+        </DialogContent>
+      </Dialog>
+      <p className="mt-10 text-center text-sm"><Link to="/" className="text-muted-foreground hover:text-primary">عرض المعرض العام</Link></p>
+    </main>
+  );
+}
+
+function ArtworkForm({ artwork, onDone }: { artwork: Artwork | null; onDone: () => void }) {
+  const qc = useQueryClient();
+  const [name, setName] = useState(artwork?.name ?? "");
+  const [code, setCode] = useState(artwork?.code ?? "");
+  const [description, setDescription] = useState(artwork?.description ?? "");
+  const [file, setFile] = useState<File | null>(null);
+  const preview = file ? URL.createObjectURL(file) : artwork?.image_url;
+
+  const save = useMutation({
+    mutationFn: async () => {
+      let image_url = artwork?.image_url ?? null;
+      if (file) image_url = await uploadArtworkImage(file);
+      const row = { name: name.trim(), code: code.trim(), description: description.trim(), image_url };
+      const { error } = artwork
+        ? await supabase.from("artworks").update(row).eq("id", artwork.id)
+        : await supabase.from("artworks").insert(row);
+      if (error) throw new Error(error.code === "23505" ? "dup" : error.message);
+    },
+    onSuccess: () => { toast.success("تم الحفظ"); void qc.invalidateQueries({ queryKey: ["artworks"] }); onDone(); },
+    onError: (e) => toast.error(e.message === "dup" ? "الرقم التعريفي مستخدم مسبقاً" : "تعذّر الحفظ"),
+  });
+
+  return (
+    <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+      <div className="space-y-2"><Label htmlFor="name">اسم العمل</Label><Input id="name" required value={name} onChange={(e) => setName(e.target.value)} /></div>
+      <div className="space-y-2"><Label htmlFor="code">الرقم التعريفي</Label><Input id="code" required dir="ltr" value={code} onChange={(e) => setCode(e.target.value)} placeholder="ERMA-001" /></div>
+      <div className="space-y-2"><Label htmlFor="desc">الوصف</Label><Textarea id="desc" rows={4} value={description} onChange={(e) => setDescription(e.target.value)} /></div>
+      <div className="space-y-2">
+        <Label htmlFor="img">صورة العمل</Label>
+        <Input id="img" type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+        {preview && <img src={preview} alt="معاينة" className="mt-2 max-h-48 rounded-lg object-contain" />}
+      </div>
+      <Button type="submit" disabled={save.isPending} className="w-full bg-gold text-primary-foreground">{save.isPending ? "جارٍ الحفظ..." : "حفظ"}</Button>
+    </form>
+  );
+}

@@ -51,9 +51,14 @@ function Index() {
             className="h-12 rounded-full bg-card/70 pr-12 text-base"
           />
         </div>
-        <Link to="/market" className="mt-6 inline-flex items-center gap-2 rounded-full border border-primary/50 px-6 py-2.5 text-sm text-primary transition hover:bg-primary/10">
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+        <Link to="/market" className="inline-flex items-center gap-2 rounded-full border border-primary/50 px-6 py-2.5 text-sm text-primary transition hover:bg-primary/10">
           <span dir="ltr" className="font-bold tracking-wider">ERMA MARKET</span> · سوق البيع والشراء
         </Link>
+        <Link to="/government" className="inline-flex items-center gap-2 rounded-full border border-primary/50 px-6 py-2.5 text-sm text-primary transition hover:bg-primary/10">
+          النظام الرسمي للدولة
+        </Link>
+        </div>
       </section>
       <main className="mx-auto max-w-6xl px-4 pb-20">
         {list.length === 0 ? (

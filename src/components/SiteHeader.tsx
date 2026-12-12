@@ -11,6 +11,7 @@ export function SiteHeader() {
         </Link>
         <nav className="flex items-center gap-2 text-xs sm:gap-4 sm:text-sm">
           <Link to="/" className="hidden text-muted-foreground hover:text-primary sm:inline">الرئيسية</Link>
+          <Link to="/government" className="hidden whitespace-nowrap text-muted-foreground hover:text-primary sm:inline">نظام الدولة</Link>
           <Link to="/market" className="whitespace-nowrap font-bold tracking-wide text-primary hover:text-gold-glow" dir="ltr">ERMA MARKET</Link>
           <Link to="/admin" className="whitespace-nowrap rounded-full border border-primary/40 px-3 py-1.5 text-primary hover:bg-primary/10 sm:px-4">
             لوحة التحكم

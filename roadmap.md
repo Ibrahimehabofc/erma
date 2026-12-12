@@ -1,0 +1,1 @@
+- [ ] Add the full 118-article constitution to the /government page (waiting on the user to send the text or images; only the last line arrived).

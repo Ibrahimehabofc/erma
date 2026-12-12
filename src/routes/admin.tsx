@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Pencil, Plus, Trash2, LogOut } from "lucide-react";
+import { Pencil, Plus, Trash2, LogOut, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { artworksQuery, filterArtworks, uploadArtworkImage, type Artwork } from "@/lib/artworks";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -33,11 +33,13 @@ type State = "loading" | "out" | "notadmin" | "admin";
 function Admin() {
   const navigate = useNavigate();
   const [state, setState] = useState<State>("loading");
+  const [owner, setOwner] = useState(false);
 
   useEffect(() => {
     async function check(userId: string | undefined) {
       if (!userId) return setState("out");
-      const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin");
+      const { data } = await supabase.from("user_roles").select("role, is_owner").eq("user_id", userId).eq("role", "admin");
+      setOwner(data?.some((r) => r.is_owner) ?? false);
       setState(data && data.length > 0 ? "admin" : "notadmin");
     }
     supabase.auth.getSession().then(({ data }) => check(data.session?.user.id));
@@ -58,13 +60,13 @@ function Admin() {
           <Button variant="outline" onClick={() => supabase.auth.signOut()}>تسجيل الخروج</Button>
         </div>
       ) : (
-        <Dashboard />
+        <Dashboard owner={owner} />
       )}
     </div>
   );
 }
 
-function Dashboard() {
+function Dashboard({ owner }: { owner: boolean }) {
   const qc = useQueryClient();
   const { data = [], isLoading } = useQuery(artworksQuery);
   const [q, setQ] = useState("");
@@ -119,6 +121,7 @@ function Dashboard() {
           {editing !== null && <ArtworkForm key={editing === "new" ? "new" : editing.id} artwork={editing === "new" ? null : editing} onDone={() => setEditing(null)} />}
         </DialogContent>
       </Dialog>
+      {owner && <Admins />}
       <p className="mt-10 text-center text-sm"><Link to="/" className="text-muted-foreground hover:text-primary">عرض المعرض العام</Link></p>
     </main>
   );
@@ -158,5 +161,62 @@ function ArtworkForm({ artwork, onDone }: { artwork: Artwork | null; onDone: () 
       </div>
       <Button type="submit" disabled={save.isPending} className="w-full bg-gold text-primary-foreground">{save.isPending ? "جارٍ الحفظ..." : "حفظ"}</Button>
     </form>
+  );
+}
+
+function Admins() {
+  const qc = useQueryClient();
+  const { data = [], isLoading, isError } = useQuery({
+    queryKey: ["accounts"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("list_accounts");
+      if (error) throw new Error(error.message);
+      return data;
+    },
+  });
+  const toggle = useMutation({
+    mutationFn: async (v: { user_id: string; make: boolean }) => {
+      const { error } = await supabase.rpc("set_admin", { _user_id: v.user_id, _make: v.make });
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: (_d, v) => {
+      toast.success(v.make ? "تمت إضافة المشرف" : "تمت إزالة صلاحية المشرف");
+      void qc.invalidateQueries({ queryKey: ["accounts"] });
+    },
+    onError: () => toast.error("تعذّر تعديل الصلاحية"),
+  });
+
+  return (
+    <section className="mt-14">
+      <h2 className="mb-2 flex items-center gap-2 font-display text-3xl font-bold text-gold"><ShieldCheck /> المشرفون</h2>
+      <p className="mb-5 text-sm text-muted-foreground">
+        هذه كل الحسابات المسجّلة في الموقع. لإضافة مشرف جديد، اطلب منه أولاً إنشاء حساب من صفحة الدخول، ثم اضغط «اجعله مشرفاً».
+      </p>
+      {isLoading ? <p className="text-muted-foreground">جارٍ التحميل...</p> : isError ? (
+        <p className="text-destructive">تعذّر تحميل الحسابات.</p>
+      ) : (
+        <div className="space-y-3">
+          {data.map((u) => (
+            <div key={u.user_id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-border bg-card p-3">
+              <div className="min-w-0">
+                <p className="truncate text-sm" dir="ltr">{u.email}</p>
+                <p className="text-xs text-primary">{u.is_owner ? "المالك" : u.is_admin ? "مشرف" : "حساب عادي"}</p>
+              </div>
+              {u.is_owner ? null : u.is_admin ? (
+                <Button size="sm" variant="outline" className="shrink-0 text-destructive" disabled={toggle.isPending}
+                  onClick={() => { if (confirm(`إزالة صلاحية المشرف من ${u.email}؟`)) toggle.mutate({ user_id: u.user_id, make: false }); }}>
+                  إزالة الصلاحية
+                </Button>
+              ) : (
+                <Button size="sm" className="shrink-0 bg-gold text-primary-foreground" disabled={toggle.isPending}
+                  onClick={() => toggle.mutate({ user_id: u.user_id, make: true })}>
+                  اجعله مشرفاً
+                </Button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }

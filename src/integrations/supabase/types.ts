@@ -45,17 +45,20 @@ export type Database = {
       user_roles: {
         Row: {
           id: string
+          is_owner: boolean
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
         ComputedFields: never
         Insert: {
           id?: string
+          is_owner?: boolean
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
         Update: {
           id?: string
+          is_owner?: boolean
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
         }
@@ -72,6 +75,20 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      is_owner: { Args: { _user_id: string }; Returns: boolean }
+      list_accounts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          email: string
+          is_admin: boolean
+          is_owner: boolean
+          user_id: string
+        }[]
+      }
+      set_admin: {
+        Args: { _make: boolean; _user_id: string }
+        Returns: undefined
       }
     }
     Enums: {

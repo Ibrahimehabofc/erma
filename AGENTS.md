@@ -35,5 +35,5 @@ use the editor.
 - All market listings live in one public.listings table with a section column (id/land/auction/property); one table keeps the admin form, search and log uniform.
 - public.activity_log is written only by the DB trigger on listings (no client insert grants), so the log cannot be forged or skipped.
 - Listing images reuse the private artworks bucket and uploadArtworkImage; the market currency label is the CURRENCY constant in src/lib/market.ts.
-- The constitution lives in public.constitution_articles (public read, owner-only writes via RLS on user_roles.is_owner); /government renders it and the owner-only admin tab edits it, so no code change is needed to add articles.
+- The constitution lives in public.constitution_articles (public read, owner-only writes via RLS on user_roles.is_owner); /government renders it and the owner-only admin tab edits it, so no code change is needed to add articles. Chapters are the free-text chapter column (consecutive articles sharing it render as one group) and kind marks the preamble/closing rows, so the whole document stays editable without a second table.
 - AI calls go through @lovable.dev/ai-gateway in *.server.ts helpers behind admin-checked server functions (see src/lib/profession.functions.ts); the gateway bills the workspace, so never expose one to visitors.

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { SiteHeader } from "@/components/SiteHeader";
-import { constitutionQuery } from "@/lib/constitution";
+import { constitutionQuery, groupByChapter } from "@/lib/constitution";
 
 const BRANCHES = [
   { en: "LEGISLATIVE", ar: "السلطة التشريعية", body: "البرلمان" },
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/government")({
   head: () => ({
     meta: [
       { title: "النظام الرسمي للدولة | ERMA" },
-      { name: "description", content: "النظام الرسمي لدولة ERMA: السلطة التشريعية، التنفيذية، القضائية والإدارة العامة." },
+      { name: "description", content: "النظام الرسمي لدولة ERMA: السلطات الأربع ونص دستور الدولة كاملاً." },
       { property: "og:title", content: "النظام الرسمي للدولة | ERMA" },
       { property: "og:description", content: "سلطات دولة ERMA الأربع ومن يتولّى كل سلطة." },
       { property: "og:type", content: "website" },
@@ -29,6 +29,9 @@ export const Route = createFileRoute("/government")({
 
 function Government() {
   const { data: articles } = useSuspenseQuery(constitutionQuery);
+  const preamble = articles.filter((a) => a.kind === "preamble");
+  const closing = articles.filter((a) => a.kind === "closing");
+  const chapters = groupByChapter(articles);
   return (
     <div className="min-h-screen bg-hero">
       <SiteHeader />
@@ -53,12 +56,32 @@ function Government() {
         <p className="mt-10 text-center text-sm tracking-[0.4em] text-primary" dir="ltr">CONSTITUTION • 2026</p>
         {articles.length > 0 && (
           <section className="mx-auto mt-8 max-w-3xl">
-            <h2 className="mb-6 text-center font-display text-4xl font-bold text-gold">الدستور</h2>
-            <div className="space-y-4">
-              {articles.map((a) => (
-                <article key={a.id} className="rounded-2xl border border-border bg-card p-6">
-                  <h3 className="text-lg font-bold text-primary">المادة {a.number}{a.title ? ` · ${a.title}` : ""}</h3>
-                  <p className="mt-2 whitespace-pre-wrap leading-relaxed">{a.body}</p>
+            <h2 className="text-center font-display text-4xl font-bold text-gold">دستور دولة <span dir="ltr">ERMA</span></h2>
+            <p className="mb-8 mt-2 text-center text-sm text-muted-foreground">الإصدار الأول | 2026</p>
+            <div className="space-y-6">
+              {preamble.map((a) => (
+                <article key={a.id} className="rounded-2xl border border-primary/30 bg-card/60 p-6 text-center">
+                  <h3 className="font-display text-2xl font-bold text-gold">{a.title || "الديباجة"}</h3>
+                  <p className="mt-3 whitespace-pre-wrap leading-loose">{a.body}</p>
+                </article>
+              ))}
+              {chapters.map((g) => (
+                <section key={g.articles[0]?.id} className="rounded-2xl border border-border bg-card p-6">
+                  {g.chapter && <h3 className="mb-4 border-b border-border pb-3 font-display text-2xl font-bold text-gold">{g.chapter}</h3>}
+                  <div className="space-y-4">
+                    {g.articles.map((a) => (
+                      <article key={a.id}>
+                        <h4 className="font-bold text-primary">المادة {a.number}{a.title ? ` · ${a.title}` : ""}</h4>
+                        <p className="mt-1 whitespace-pre-wrap leading-relaxed">{a.body}</p>
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              ))}
+              {closing.map((a) => (
+                <article key={a.id} className="rounded-2xl border border-primary/30 bg-card/60 p-6 text-center">
+                  <h3 className="font-display text-2xl font-bold text-gold">{a.title || "ختام الدستور"}</h3>
+                  <p className="mt-3 whitespace-pre-wrap leading-loose">{a.body}</p>
                 </article>
               ))}
             </div>

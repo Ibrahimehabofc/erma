@@ -88,23 +88,29 @@ export type Database = {
       constitution_articles: {
         Row: {
           body: string
+          chapter: string
           created_at: string
           id: string
+          kind: string
           number: number
           title: string
         }
         ComputedFields: never
         Insert: {
           body: string
+          chapter?: string
           created_at?: string
           id?: string
+          kind?: string
           number?: number
           title?: string
         }
         Update: {
           body?: string
+          chapter?: string
           created_at?: string
           id?: string
+          kind?: string
           number?: number
           title?: string
         }

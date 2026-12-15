@@ -533,9 +533,20 @@ BEGIN
 END $$;
 
 CREATE FUNCTION public.gift_bag(_user uuid) RETURNS TABLE (gift_name text, gift_emoji text, quantity bigint, charisma bigint)
-LANGUAGE sql STABLE SET search_path = public AS $$
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   SELECT gift_name, gift_emoji, sum(quantity)::bigint, sum(charisma)::bigint FROM public.gift_sends
-  WHERE recipient_id = _user GROUP BY gift_name, gift_emoji ORDER BY sum(total) DESC
+  WHERE recipient_id = _user AND auth.uid() IS NOT NULL GROUP BY gift_name, gift_emoji ORDER BY sum(total) DESC
+$$;
+
+CREATE FUNCTION public.my_conversations() RETURNS TABLE (other_id uuid, last_body text, last_image boolean, last_at timestamptz, last_mine boolean, unread bigint)
+LANGUAGE sql STABLE SET search_path = public AS $$
+  WITH m AS (
+    SELECT *, CASE WHEN sender_id = auth.uid() THEN recipient_id ELSE sender_id END AS other FROM public.messages
+    WHERE (sender_id = auth.uid() AND NOT hidden_for_sender) OR (recipient_id = auth.uid() AND NOT hidden_for_recipient)
+  )
+  SELECT DISTINCT ON (m.other) m.other, m.body, m.image_url IS NOT NULL, m.created_at, m.sender_id = auth.uid(),
+    (SELECT count(*) FROM m u WHERE u.other = m.other AND u.recipient_id = auth.uid() AND u.read_at IS NULL)
+  FROM m ORDER BY m.other, m.created_at DESC
 $$;
 
 CREATE FUNCTION public.owner_adjust_coins(_user uuid, _delta bigint, _note text) RETURNS bigint LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
@@ -599,12 +610,12 @@ CREATE TRIGGER levels_changed AFTER UPDATE ON public.levels FOR EACH STATEMENT E
 REVOKE EXECUTE ON FUNCTION public.handle_new_profile(), public.levels_changed(), public._require_member(), public._require_owner() FROM public, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.ensure_profile(), public.heartbeat(), public.update_my_profile(text, text), public.send_gift(uuid, uuid, int),
   public.buy_item(uuid), public.equip_item(uuid, boolean), public.daily_status(), public.claim_daily_reward(), public.send_message(uuid, text, text),
-  public.mark_read(uuid), public.delete_conversation(uuid), public.gift_bag(uuid), public.owner_adjust_coins(uuid, bigint, text),
+  public.mark_read(uuid), public.delete_conversation(uuid), public.gift_bag(uuid), public.my_conversations(), public.owner_adjust_coins(uuid, bigint, text),
   public.owner_set_charisma(uuid, bigint), public.owner_set_ban(uuid, boolean, timestamptz), public.owner_set_mute(uuid, timestamptz),
   public.owner_update_member(uuid, text, boolean) FROM public, anon;
 GRANT EXECUTE ON FUNCTION public.ensure_profile(), public.heartbeat(), public.update_my_profile(text, text), public.send_gift(uuid, uuid, int),
   public.buy_item(uuid), public.equip_item(uuid, boolean), public.daily_status(), public.claim_daily_reward(), public.send_message(uuid, text, text),
-  public.mark_read(uuid), public.delete_conversation(uuid), public.gift_bag(uuid), public.owner_adjust_coins(uuid, bigint, text),
+  public.mark_read(uuid), public.delete_conversation(uuid), public.gift_bag(uuid), public.my_conversations(), public.owner_adjust_coins(uuid, bigint, text),
   public.owner_set_charisma(uuid, bigint), public.owner_set_ban(uuid, boolean, timestamptz), public.owner_set_mute(uuid, timestamptz),
   public.owner_update_member(uuid, text, boolean) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.level_for(bigint) TO anon, authenticated, service_role;

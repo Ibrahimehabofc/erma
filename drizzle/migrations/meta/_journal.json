@@ -57,6 +57,20 @@
       "when": 1797120902235,
       "tag": "0007_constitution_chapters",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797294854981,
+      "tag": "0008_erma_social_economy",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797294867788,
+      "tag": "0009_profiles_item_indexes",
+      "breakpoints": true
     }
   ]
 }

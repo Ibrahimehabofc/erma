@@ -119,3 +119,34 @@
 @utility bg-gold { background-image: var(--gradient-gold); }
 @utility bg-hero { background: var(--gradient-hero); }
 @utility shadow-gold { box-shadow: var(--shadow-gold); }
+
+/* ERMA social: online dot, level badges, avatar frames, gift animation */
+:root { --online: oklch(0.75 0.19 150); }
+@utility bg-online { background-color: var(--online); }
+@utility level-badge {
+  border-radius: 9999px;
+  color: oklch(0.96 0.03 var(--lvl-hue, 85));
+  background: linear-gradient(135deg, oklch(0.42 0.14 var(--lvl-hue, 85)), oklch(0.26 0.1 var(--lvl-hue, 85)));
+  border: 1px solid oklch(0.75 0.15 var(--lvl-hue, 85) / 70%);
+}
+@utility level-diamond { border-radius: 0.4rem; box-shadow: 0 0 10px -2px oklch(0.75 0.15 var(--lvl-hue, 220) / 60%); }
+@utility level-crown { box-shadow: 0 0 14px -2px oklch(0.8 0.16 var(--lvl-hue, 320) / 75%), inset 0 0 0 1px oklch(0.88 0.12 90 / 50%); }
+@utility frame-gold { background: var(--gradient-gold); }
+@utility frame-streak { background: conic-gradient(var(--primary), var(--gold-glow), oklch(0.6 0.2 305), var(--primary)); }
+@utility frame-purple { background: linear-gradient(135deg, oklch(0.6 0.22 305), oklch(0.4 0.18 290)); }
+@utility frame-emerald { background: linear-gradient(135deg, oklch(0.75 0.17 160), oklch(0.45 0.12 165)); }
+@utility frame-ruby { background: linear-gradient(135deg, oklch(0.65 0.23 20), oklch(0.42 0.17 15)); }
+@utility frame-ice { background: linear-gradient(135deg, oklch(0.88 0.08 220), oklch(0.6 0.14 240)); }
+@utility frame-fire { background: linear-gradient(0deg, oklch(0.62 0.24 28), oklch(0.82 0.17 80)); }
+@utility frame-rainbow { background: conic-gradient(oklch(0.7 0.2 20), oklch(0.8 0.17 90), oklch(0.75 0.18 150), oklch(0.7 0.15 230), oklch(0.6 0.22 305), oklch(0.7 0.2 20)); }
+@utility gift-float { animation: gift-float 2.6s ease-in both; }
+@utility gift-pop { animation: gift-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@utility gift-bounce { animation: gift-bounce 0.7s ease-in-out infinite alternate; }
+@utility combo-count { animation: gift-bounce 0.25s ease-in-out infinite alternate; }
+@keyframes gift-float { from { transform: translateY(10vh) scale(0.6); opacity: 0; } 15% { opacity: 1; } to { transform: translateY(-110vh) scale(1.5) rotate(25deg); opacity: 0; } }
+@keyframes gift-pop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes gift-bounce { from { transform: scale(1); } to { transform: scale(1.14); } }
+@media (prefers-reduced-motion: reduce) {
+  .gift-float, .gift-bounce, .combo-count, .gift-pop { animation: none; }
+  .gift-float { display: none; }
+}

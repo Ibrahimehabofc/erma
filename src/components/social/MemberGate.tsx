@@ -1,5 +1,7 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { Link } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { useMe } from "@/hooks/use-auth";
 import { isBanned, type Profile } from "@/lib/social";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -7,6 +9,16 @@ import { SiteHeader } from "@/components/SiteHeader";
 /** Members-only pages: shows a sign-in prompt to visitors and a notice to banned accounts. */
 export function MemberGate({ children }: { children: (me: Profile) => ReactNode }) {
   const { userId, me, loading } = useMe();
+  const qc = useQueryClient();
+  // Keeps the "online" dot fresh while a member has the site open.
+  useEffect(() => {
+    if (userId === null) return;
+    const beat = () => { void supabase.rpc("heartbeat"); };
+    // Accounts created before member profiles existed get theirs on first visit.
+    void supabase.rpc("ensure_profile").then(() => { beat(); void qc.invalidateQueries({ queryKey: ["profile", userId] }); });
+    const t = setInterval(beat, 60_000);
+    return () => clearInterval(t);
+  }, [userId]);
   return (
     <div className="min-h-screen bg-hero">
       <SiteHeader />

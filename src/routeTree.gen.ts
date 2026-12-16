@@ -11,8 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as GiftsRouteImport } from './routes/gifts'
 import { Route as GovernmentRouteImport } from './routes/government'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MeRouteImport } from './routes/me'
+import { Route as StoreRouteImport } from './routes/store'
 import { Route as MarketIndexRouteImport } from './routes/market.index'
 import { Route as MarketSectionRouteImport } from './routes/market.$section'
 
@@ -26,6 +29,11 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GiftsRoute = GiftsRouteImport.update({
+  id: '/gifts',
+  path: '/gifts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GovernmentRoute = GovernmentRouteImport.update({
   id: '/government',
   path: '/government',
@@ -34,6 +42,16 @@ const GovernmentRoute = GovernmentRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeRoute = MeRouteImport.update({
+  id: '/me',
+  path: '/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StoreRoute = StoreRouteImport.update({
+  id: '/store',
+  path: '/store',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MarketIndexRoute = MarketIndexRouteImport.update({
@@ -50,16 +68,22 @@ const MarketSectionRoute = MarketSectionRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/gifts': typeof GiftsRoute
   '/government': typeof GovernmentRoute
   '/login': typeof LoginRoute
+  '/me': typeof MeRoute
+  '/store': typeof StoreRoute
   '/market/$section': typeof MarketSectionRoute
   '/market/': typeof MarketIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/gifts': typeof GiftsRoute
   '/government': typeof GovernmentRoute
   '/login': typeof LoginRoute
+  '/me': typeof MeRoute
+  '/store': typeof StoreRoute
   '/market/$section': typeof MarketSectionRoute
   '/market': typeof MarketIndexRoute
 }
@@ -67,23 +91,46 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/gifts': typeof GiftsRoute
   '/government': typeof GovernmentRoute
   '/login': typeof LoginRoute
+  '/me': typeof MeRoute
+  '/store': typeof StoreRoute
   '/market/$section': typeof MarketSectionRoute
   '/market/': typeof MarketIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/admin' | '/government' | '/login' | '/market/$section' | '/market/'
+    | '/'
+    | '/admin'
+    | '/gifts'
+    | '/government'
+    | '/login'
+    | '/me'
+    | '/store'
+    | '/market/$section'
+    | '/market/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/government' | '/login' | '/market/$section' | '/market'
+  to:
+    | '/'
+    | '/admin'
+    | '/gifts'
+    | '/government'
+    | '/login'
+    | '/me'
+    | '/store'
+    | '/market/$section'
+    | '/market'
   id:
     | '__root__'
     | '/'
     | '/admin'
+    | '/gifts'
     | '/government'
     | '/login'
+    | '/me'
+    | '/store'
     | '/market/$section'
     | '/market/'
   fileRoutesById: FileRoutesById
@@ -91,8 +138,11 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  GiftsRoute: typeof GiftsRoute
   GovernmentRoute: typeof GovernmentRoute
   LoginRoute: typeof LoginRoute
+  MeRoute: typeof MeRoute
+  StoreRoute: typeof StoreRoute
   MarketSectionRoute: typeof MarketSectionRoute
   MarketIndexRoute: typeof MarketIndexRoute
 }
@@ -113,6 +163,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/gifts': {
+      id: '/gifts'
+      path: '/gifts'
+      fullPath: '/gifts'
+      preLoaderRoute: typeof GiftsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/government': {
       id: '/government'
       path: '/government'
@@ -125,6 +182,20 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/me': {
+      id: '/me'
+      path: '/me'
+      fullPath: '/me'
+      preLoaderRoute: typeof MeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/store': {
+      id: '/store'
+      path: '/store'
+      fullPath: '/store'
+      preLoaderRoute: typeof StoreRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/market/': {
@@ -147,8 +218,11 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  GiftsRoute: GiftsRoute,
   GovernmentRoute: GovernmentRoute,
   LoginRoute: LoginRoute,
+  MeRoute: MeRoute,
+  StoreRoute: StoreRoute,
   MarketSectionRoute: MarketSectionRoute,
   MarketIndexRoute: MarketIndexRoute,
 }

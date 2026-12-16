@@ -188,3 +188,44 @@ export async function uploadMemberImage(userId: string, file: File): Promise<str
   if (signed.error) throw new Error(signed.error.message);
   return signed.data.signedUrl;
 }
+
+/** Throws the database's coded error (INSUFFICIENT, BANNED...) so errorText can translate it. */
+export async function unwrap<T>(p: PromiseLike<{ data: T; error: { message: string } | null }>): Promise<T> {
+  const { data, error } = await p;
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+/** Daily rewards roll over at midnight Cairo time, the same clock the database uses. */
+export function secondsToNextReward(now: Date): number {
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false })
+    .format(now).split(":").map(Number);
+  const passed = ((parts[0] ?? 0) % 24) * 3600 + (parts[1] ?? 0) * 60 + (parts[2] ?? 0);
+  return 86400 - passed;
+}
+
+export function formatCountdown(seconds: number): string {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${p(Math.floor(seconds / 3600))}:${p(Math.floor((seconds % 3600) / 60))}:${p(seconds % 60)}`;
+}
+
+export const conversationsQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["conversations", userId],
+    queryFn: () => unwrap(supabase.rpc("my_conversations")),
+  });
+
+export const inventoryQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["inventory", userId],
+    queryFn: async (): Promise<string[]> => {
+      const rows = await unwrap(supabase.from("inventory").select("item_id").eq("user_id", userId));
+      return (rows ?? []).map((r) => r.item_id);
+    },
+  });
+
+export const profilesByIdQuery = (ids: string[]) =>
+  queryOptions({
+    queryKey: ["profiles-by-id", [...ids].sort().join(",")],
+    queryFn: async (): Promise<Profile[]> => (ids.length === 0 ? [] : ((await unwrap(supabase.from("profiles").select("*").in("id", ids))) ?? [])),
+  });

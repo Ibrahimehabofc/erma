@@ -10,10 +10,10 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
-      { title: "دخول المشرف | ERMA" },
-      { name: "description", content: "تسجيل دخول مشرف ERMA." },
-      { property: "og:title", content: "دخول المشرف | ERMA" },
-      { property: "og:description", content: "تسجيل دخول مشرف ERMA." },
+      { title: "تسجيل الدخول | ERMA" },
+      { name: "description", content: "سجّل الدخول أو أنشئ حسابك في ERMA." },
+      { property: "og:title", content: "تسجيل الدخول | ERMA" },
+      { property: "og:description", content: "سجّل الدخول أو أنشئ حسابك في ERMA." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -36,10 +36,10 @@ function Login() {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setBusy(false);
       if (error) return void toast.error(error.message.includes("Email not confirmed") ? "لم يتم تأكيد البريد بعد. افتح رسالة التأكيد في بريدك أولاً." : "البريد أو كلمة المرور غير صحيحة، أو لا يوجد حساب بهذا البريد. إن لم تنشئ حساباً بعد فاضغط «أنشئ حساباً».");
-      navigate({ to: "/admin" });
+      navigate({ to: "/me" });
     } else {
       const { error } = await supabase.auth.signUp({
-        email, password, options: { emailRedirectTo: window.location.origin + "/admin" },
+        email, password, options: { emailRedirectTo: window.location.origin + "/me" },
       });
       setBusy(false);
       if (error) return void toast.error(/weak|easy to guess/i.test(error.message) ? "كلمة المرور ضعيفة ومعروفة. اختر كلمة مرور أقوى تحتوي على حروف وأرقام ورموز." : /already registered/i.test(error.message) ? "هذا البريد مسجّل مسبقاً، سجّل الدخول بدلاً من ذلك." : "تعذّر إنشاء الحساب، حاول مرة أخرى.");
@@ -54,7 +54,7 @@ function Login() {
       <div className="mx-auto max-w-md px-4 py-16">
         <form onSubmit={submit} className="space-y-5 rounded-2xl border border-border bg-card p-8 shadow-gold">
           <h1 className="text-center font-display text-3xl font-bold text-gold">
-            {mode === "in" ? "دخول المشرف" : "إنشاء حساب"}
+            {mode === "in" ? "تسجيل الدخول" : "إنشاء حساب"}
           </h1>
           <div className="space-y-2">
             <Label htmlFor="email">البريد الإلكتروني</Label>

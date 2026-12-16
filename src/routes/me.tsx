@@ -71,7 +71,6 @@ function Me({ me }: { me: Profile }) {
         <div className="mt-4 flex flex-wrap gap-2">
           <Link to="/gifts" className="rounded-full bg-gold px-5 py-2 text-sm font-bold text-primary-foreground">🎁 أرسل هدية</Link>
           <Link to="/store" className="rounded-full border border-primary/40 px-5 py-2 text-sm text-primary">🛍️ المتجر</Link>
-          <Link to="/chat" className="rounded-full border border-primary/40 px-5 py-2 text-sm text-primary">💬 الشات</Link>
           <Button variant="outline" size="sm" className="rounded-full" onClick={() => supabase.auth.signOut()}>تسجيل الخروج</Button>
         </div>
       </section>
@@ -198,7 +197,7 @@ function Bag({ me }: { me: Profile }) {
 }
 
 function Received({ me }: { me: Profile }) {
-  const { data = [] } = useQuery({ queryKey: ["gift-bag", me.id], queryFn: () => unwrap(supabase.rpc("gift_bag", { _user: me.id })) });
+  const { data = [] } = useQuery({ queryKey: ["gift-bag", me.id], queryFn: async () => (await unwrap(supabase.rpc("gift_bag", { _user: me.id }))) ?? [] });
   if (data.length === 0) return <Empty>لم تستلم هدايا بعد.</Empty>;
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

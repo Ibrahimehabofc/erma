@@ -1,13 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
 import logo from "@/assets/erma-logo.png.asset.json";
-import { useAuth } from "@/hooks/use-auth";
-import { conversationsQuery } from "@/lib/social";
 
 export function SiteHeader() {
-  const { userId } = useAuth();
-  const { data: convs = [] } = useQuery({ ...conversationsQuery(userId ?? ""), enabled: userId !== null, refetchInterval: 30_000 });
-  const unread = convs.reduce((s, c) => s + c.unread, 0);
   const item = "whitespace-nowrap rounded-full px-3 py-1.5 text-muted-foreground hover:bg-primary/10 hover:text-primary";
   const active = { className: `${item} bg-primary/15 text-primary` };
   return (
@@ -31,10 +25,6 @@ export function SiteHeader() {
           <Link to="/me" className={item} activeProps={active}>👤 حسابي</Link>
           <Link to="/gifts" className={item} activeProps={active}>🎁 الهدايا</Link>
           <Link to="/store" className={item} activeProps={active}>🛍️ <span dir="ltr">ERMA Store</span></Link>
-          <Link to="/chat" className={item} activeProps={active}>
-            💬 الشات
-            {unread > 0 && <span className="mr-1 rounded-full bg-destructive px-1.5 text-[10px] font-bold text-white" data-testid="unread-count">{unread}</span>}
-          </Link>
         </div>
       </nav>
     </header>

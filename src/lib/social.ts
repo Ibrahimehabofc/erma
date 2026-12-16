@@ -212,7 +212,7 @@ export function formatCountdown(seconds: number): string {
 export const conversationsQuery = (userId: string) =>
   queryOptions({
     queryKey: ["conversations", userId],
-    queryFn: () => unwrap(supabase.rpc("my_conversations")),
+    queryFn: async () => (await unwrap(supabase.rpc("my_conversations"))) ?? [],
   });
 
 export const inventoryQuery = (userId: string) =>

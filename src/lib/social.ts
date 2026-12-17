@@ -89,6 +89,11 @@ export function levelProgress(levels: Level[], charisma: number, currentLevel = 
   return { level, next, remaining: Math.max(0, next.charisma_required - charisma), percent };
 }
 
+/** Level thresholds start at 0 and each level needs more charisma than the one before. */
+export function thresholdsValid(values: number[]): boolean {
+  return values.length > 0 && values[0] === 0 && values.every((v, i) => Number.isInteger(v) && v >= 0 && (i === 0 || v > (values[i - 1] ?? 0)));
+}
+
 export function isOnline(lastSeen: string | null, now: Date): boolean {
   return lastSeen !== null && now.getTime() - new Date(lastSeen).getTime() < 2 * 60 * 1000;
 }
@@ -116,6 +121,9 @@ const ERRORS: Record<string, string> = {
   FORBIDDEN: "ليست لديك صلاحية",
   NOT_SIGNED_IN: "سجّل الدخول أولاً",
   BAD_MESSAGE: "الرسالة فارغة أو طويلة جداً",
+  NOT_IMAGE: "الملف ليس صورة",
+  TOO_BIG: "حجم الصورة أكبر من 5 ميجابايت",
+  BAD_LEVELS: "حدود الكاريزما يجب أن تبدأ من 0 وتزيد مع كل مستوى",
 };
 
 export function errorText(e: unknown): string {

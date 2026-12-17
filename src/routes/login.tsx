@@ -27,6 +27,7 @@ function Login() {
   const [mode, setMode] = useState<"in" | "up">("in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [username, setUsername] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function submit(e: React.FormEvent) {
@@ -39,7 +40,7 @@ function Login() {
       navigate({ to: "/me" });
     } else {
       const { error } = await supabase.auth.signUp({
-        email, password, options: { emailRedirectTo: window.location.origin + "/me" },
+        email, password, options: { emailRedirectTo: window.location.origin + "/me", data: { username: username.trim() } },
       });
       setBusy(false);
       if (error) return void toast.error(/weak|easy to guess/i.test(error.message) ? "كلمة المرور ضعيفة ومعروفة. اختر كلمة مرور أقوى تحتوي على حروف وأرقام ورموز." : /already registered/i.test(error.message) ? "هذا البريد مسجّل مسبقاً، سجّل الدخول بدلاً من ذلك." : "تعذّر إنشاء الحساب، حاول مرة أخرى.");
@@ -56,6 +57,12 @@ function Login() {
           <h1 className="text-center font-display text-3xl font-bold text-gold">
             {mode === "in" ? "تسجيل الدخول" : "إنشاء حساب"}
           </h1>
+          {mode === "up" && (
+            <div className="space-y-2">
+              <Label htmlFor="username">اسم المستخدم</Label>
+              <Input id="username" required minLength={3} maxLength={24} dir="auto" value={username} onChange={(e) => setUsername(e.target.value)} />
+            </div>
+          )}
           <div className="space-y-2">
             <Label htmlFor="email">البريد الإلكتروني</Label>
             <Input id="email" type="email" dir="ltr" required value={email} onChange={(e) => setEmail(e.target.value)} />

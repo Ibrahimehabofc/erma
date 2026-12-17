@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { charismaFor, comboTotal, levelProgress, parseCombo, type Level } from "@/lib/social";
+import { charismaFor, comboTotal, levelProgress, parseCombo, thresholdsValid, type Level } from "@/lib/social";
 
 const levels: Level[] = [
   { level: 1, name: "نجمة 1", icon: "⭐", charisma_required: 0 },
@@ -39,5 +39,14 @@ describe("levels", () => {
   it("never lowers a level and stops at the top", () => {
     expect(levelProgress(levels, 0, 3).level).toBe(3);
     expect(levelProgress(levels, 999999).next).toBeNull();
+  });
+});
+
+describe("level thresholds", () => {
+  it("must start at 0 and rise with every level", () => {
+    expect(thresholdsValid([0, 100, 300])).toBe(true);
+    expect(thresholdsValid([0, 300, 100])).toBe(false);
+    expect(thresholdsValid([0, 100, 100])).toBe(false);
+    expect(thresholdsValid([50, 100])).toBe(false);
   });
 });
